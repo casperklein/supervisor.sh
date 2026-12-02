@@ -158,6 +158,7 @@ _read_config_file() {
 		mapfile -t JOB_REQUIRED      < <(yq -r '.jobs[].required       // "no"'            "$CONFIG_FILE")
 		mapfile -t JOB_RESTART       < <(yq -r '.jobs[].restart        // "error"'         "$CONFIG_FILE")
 		mapfile -t JOB_RESTART_LIMIT < <(yq -r '.jobs[].restart_limit  // "3"'             "$CONFIG_FILE")
+		mapfile -t JOB_STOP_GROUP    < <(yq -r '.jobs[].stop_group     // "on"'            "$CONFIG_FILE")
 		declare -A JOB_RESTART_COUNT
 	fi
 
@@ -241,21 +242,25 @@ _read_config_file() {
 			[ "$value" == "$i" ] && return 0
 		done
 
-		__show_error_and_exit "$description has an invalid value '$value'. Possible values: $*"
+		__show_error_and_exit "$description has an invalid value '$value'. Possible values are: $*"
 	}
 
 	__has_valid_value "supervisor.keep_running" "$KEEP_RUNNING" on off
 
 	for i in "${!JOB_AUTOSTART[@]}"; do
-		__has_valid_value "Job #$(( i + 1 )) 'autostart'" "${JOB_AUTOSTART[i]}" on off
+		__has_valid_value "Job #$(( i + 1 )) 'autostart'"  "${JOB_AUTOSTART[i]}"   on off
 	done
 
 	for i in "${!JOB_RESTART[@]}"; do
-		__has_valid_value "Job #$(( i + 1 )) 'restart'" "${JOB_RESTART[i]}" error on off
+		__has_valid_value "Job #$(( i + 1 )) 'restart'"    "${JOB_RESTART[i]}"     on off error
 	done
 
 	for i in "${!JOB_REQUIRED[@]}"; do
-		__has_valid_value "Job #$(( i + 1 )) 'required'" "${JOB_REQUIRED[i]}" yes no
+		__has_valid_value "Job #$(( i + 1 )) 'required'"   "${JOB_REQUIRED[i]}"    yes no
+	done
+
+	for i in "${!JOB_STOP_GROUP[@]}"; do
+		__has_valid_value "Job #$(( i + 1 )) 'stop_group'" "${JOB_STOP_GROUP[i]}"  on off
 	done
 }
 
@@ -298,6 +303,7 @@ _show_config() {
 		    restart: "${JOB_RESTART[i]}"
 		    restart_limit: "${JOB_RESTART_LIMIT[i]}"
 		    required: "${JOB_REQUIRED[i]}"
+		    stop_group: "${JOB_STOP_GROUP[i]}"
 
 		CONFIG
 	done
@@ -579,7 +585,19 @@ _stop_app() {
 
 	if (( ${#PIDS[@]} > 0 )); then
 		# Send SIGTERM to all job process groups
-		kill -SIGTERM "${PIDS[@]/#/-}" 2>/dev/null || true
+		# kill -SIGTERM "${PIDS[@]/#/-}" 2>/dev/null || true
+
+		local i job_pids
+		for i in "${!PIDS[@]}"; do
+			case "${JOB_STOP_GROUP[i]}" in
+				off) job_pids+=(  "${PIDS[i]}" ) ;; # Stop process
+				 on) job_pids+=( -"${PIDS[i]}" ) ;; # Stop process group
+			esac
+
+		done
+
+		# Send SIGTERM to running jobs
+		kill -SIGTERM "${job_pids[@]}" 2>/dev/null || true
 	fi
 }
 
@@ -951,7 +969,7 @@ _start_job_cli() {
 _stop_job_cli() {
 	_exit_if_app_is_not_running
 
-	local name=$1 pid
+	local name=$1
 	local pid_file="$RUN_DIR/$name.pid"
 
 	if [ -f "$pid_file" ]; then
@@ -962,11 +980,21 @@ _stop_job_cli() {
 				return 1
 			fi >&2
 
-			# Send SIGTERM to job process group
+			local pid i
 			pid=$(<"$pid_file")
 			_status "Stopping job: $name ($pid)"
 			_set_job_state "stop" "$RUN_DIR/$name"
-			kill -SIGTERM -"$pid" 2>/dev/null || true
+
+			# Send SIGTERM to job process (group)
+			for i in "${!JOB_NAME[@]}"; do
+				if [ "${JOB_NAME[i]}" == "$name" ]; then
+					case "${JOB_STOP_GROUP[i]}" in
+						off) kill -SIGTERM  "$pid" 2>/dev/null || true ;; # Send SIGTERM to process
+						 on) kill -SIGTERM -"$pid" 2>/dev/null || true ;; # Send SIGTERM to process group
+					esac
+					break
+				fi
+			done
 
 			_status "Waiting for a grace period of ${SIGTERM_GRACE_PERIOD} seconds before sending SIGKILL."
 
@@ -1198,7 +1226,8 @@ case "${1:-}" in
 			JOB_LOGFILE          \
 			JOB_REQUIRED         \
 			JOB_RESTART          \
-			JOB_RESTART_LIMIT
+			JOB_RESTART_LIMIT    \
+			JOB_STOP_GROUP
 		)
 
 		# Declare variables as global and write config file

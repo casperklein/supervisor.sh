@@ -1,5 +1,5 @@
 supervisor:
-  sigterm_grace_period: 7
+  sigterm_grace_period: 2
   color: "\e[0;34m" # blue text color
   # color_error: "\e[0;33m" # yellow text color
   # logfile: /doesnotexist/supervisor.log
@@ -10,6 +10,7 @@ supervisor:
 jobs:
   - name: "parent.sh"
     command: "parent.sh" # The child is not behaving and ignores SIGTERM
+    # stop_group: "off"
 
   # Prefix the job output with the current date/time
   - name: "prefix"
