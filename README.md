@@ -60,6 +60,7 @@ Configuration file:
 
 Options:
   -c, --config     Specify configuration file, e.g. 'supervisor.sh -c /path/config.yaml'.
+  -f, --force      Force a fresh start by removing any leftover runtime data from a previous run that could prevent startup.
   -h, --help       Show this help.
   -n, --no-color   Disable color usage.
   -v, --version    Show version.

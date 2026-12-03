@@ -25,6 +25,7 @@ PID_FILE="$RUN_DIR/$APP.pid"
 LOCK_DIR="$RUN_DIR/.lock"
 
 CONFIG_FILE_BASH=0
+FORCE=0
 FOREGROUND=0
 HERTZ=$(getconf CLK_TCK 2>/dev/null || echo "100") # CLK_TCK --> Clock ticks per second (usually 100)
 NO_COLOR=0
@@ -62,6 +63,7 @@ _usage() {
 
 		Options:
 		  -c, --config     Specify configuration file, e.g. '$APP -c /path/config.yaml'.
+		  -f, --force      Force a fresh start by removing any leftover runtime data from a previous run that could prevent startup.
 		  -h, --help       Show this help.
 		  -n, --no-color   Disable color usage.
 		  -v, --version    Show version.
@@ -1088,6 +1090,11 @@ while [[ "${1:-}" == -* ]]; do
 			shift 2
 			;;
 
+		-f|--force)
+			FORCE=1
+			shift
+			;;
+
 		-n|--no-color)
 			NO_COLOR=1
 			shift
@@ -1292,6 +1299,11 @@ if ! (( BASH_VERSINFO[0] > 5 || (BASH_VERSINFO[0] == 5 && BASH_VERSINFO[1] >= 1)
 	echo
 	exit 1
 fi >&2
+
+# Force a fresh start by removing any leftover runtime data from a previous run that could prevent startup
+if (( FORCE == 1 )); then
+	_delete_runtime_data
+fi
 
 if _acquire_lock; then
 	_exit_if_unclean_shutdown skip-lock-check
