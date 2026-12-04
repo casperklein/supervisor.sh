@@ -22,7 +22,7 @@ jobs:
   - name: "job4-required"
     command: "echo 'Job 4: I am required. When I stop in 20 seconds, supervisor will stop too.'; sleep 20"
     restart: "off"
-    required: "yes"
+    required: "on"
 
   - name: "job5-ignore-SIGTERM"
     command: "trap true SIGTERM; echo 'Job 5: I will ignore SIGTERM.'; while :; do sleep 1d; done"

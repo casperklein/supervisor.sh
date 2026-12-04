@@ -157,7 +157,7 @@ _read_config_file() {
 		mapfile -t JOB_COMMAND       < <(yq -r '.jobs[].command        // ""'              "$CONFIG_FILE")
 		mapfile -t JOB_AUTOSTART     < <(yq -r '.jobs[].autostart      // "on"'            "$CONFIG_FILE")
 		mapfile -t JOB_LOGFILE       < <(yq -r '.jobs[].logfile        // "/dev/stdout"'   "$CONFIG_FILE")
-		mapfile -t JOB_REQUIRED      < <(yq -r '.jobs[].required       // "no"'            "$CONFIG_FILE")
+		mapfile -t JOB_REQUIRED      < <(yq -r '.jobs[].required       // "off"'           "$CONFIG_FILE")
 		mapfile -t JOB_RESTART       < <(yq -r '.jobs[].restart        // "error"'         "$CONFIG_FILE")
 		mapfile -t JOB_RESTART_LIMIT < <(yq -r '.jobs[].restart_limit  // "3"'             "$CONFIG_FILE")
 		mapfile -t JOB_STOP_GROUP    < <(yq -r '.jobs[].stop_group     // "on"'            "$CONFIG_FILE")
@@ -258,7 +258,7 @@ _read_config_file() {
 	done
 
 	for i in "${!JOB_REQUIRED[@]}"; do
-		__has_valid_value "Job #$(( i + 1 )) 'required'"   "${JOB_REQUIRED[i]}"    yes no
+		__has_valid_value "Job #$(( i + 1 )) 'required'"   "${JOB_REQUIRED[i]}"    on off
 	done
 
 	for i in "${!JOB_STOP_GROUP[@]}"; do
@@ -1050,7 +1050,7 @@ _set_job_state() {
 		stop)
 			# Let supervisor know, that the job is stopped on purpose (via CLI)
 			# This is important
-			# - if a job terminates and is configured with 'required: yes'
+			# - if a job terminates and is configured with 'required: on'
 			# - if a job terminates and is configured with 'restart: on'
 			# The marker below ensures that supervisor takes no action in these cases.
 			: >"$name.pid.stop"
@@ -1473,7 +1473,7 @@ _exit_app_if_job_is_required() {
 	local i=$1
 
 	# Stop supervisor if a required job has terminated
-	if [ "${JOB_REQUIRED[i]}" == "yes" ]; then
+	if [ "${JOB_REQUIRED[i]}" == "on" ]; then
 		# Keep running, if the job was stopped on purpose (via the 'stop' command)
 		if [ ! -f "$RUN_DIR/${JOB_NAME[i]}.pid.stop" ]; then
 			_status "Required job terminated: ${JOB_NAME[i]}" ERROR

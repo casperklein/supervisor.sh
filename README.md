@@ -109,7 +109,7 @@ Key             | Required | Default       | Possible Values      | Description
 `logfile`       | No       | `/dev/stdout` | Valid file path      | Write output to log file.
 `restart`       | No       | `error`       | `error`, `on`, `off` | Restart the job if it exits, only on failure (`error`) or always (`on`) or never (`off`).
 `restart_limit` | No       | `3`           | Any positive integer | Restart the job only n times. Set 0 for unlimited restarts.
-`required`      | No       | `no`          | `yes`, `no`          | When a required job terminates, all remaining jobs and `supervisor.sh` are stopped as well.
+`required`      | No       | `no`          | `on`, `off`          | When a required job terminates, all remaining jobs and `supervisor.sh` are stopped as well.
 `stop_group`    | No       | `on`          | `on`, `off`          | If `on`, the flag causes supervisor.sh to send SIGTERM to the whole process group when stopping a job. This is useful for programs, that do not propagate stop signals to their children, leaving them orphaned.
 
 ## Example
@@ -139,7 +139,7 @@ jobs:
   - name: "job4-required"
     command: "echo 'Job 4: I am required. When I stop in 20 seconds, supervisor will stop too.'; sleep 20"
     restart: "off"
-    required: "yes"
+    required: "on"
 
   - name: "job5-ignore-SIGTERM"
     command: "trap true SIGTERM; echo 'Job 5: I will ignore SIGTERM.'; while :; do sleep 1d; done"
