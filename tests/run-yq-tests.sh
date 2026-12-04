@@ -17,12 +17,23 @@ if ! hash yq 2>/dev/null; then
 fi >&2
 
 # Job config
-mapfile -t JOB_NAME      < <(yq -r '.jobs[].name      // ""'            "$CONFIG_FILE") # Default value is an empty string, instead of 'null'
-mapfile -t JOB_COMMAND   < <(yq -r '.jobs[].command   // ""'            "$CONFIG_FILE") # Default value is an empty string, instead of 'null'
-mapfile -t JOB_RESTART   < <(yq -r '.jobs[].restart   // "error"'       "$CONFIG_FILE") # Default value is         'error', instead of 'null'
-mapfile -t JOB_REQUIRED  < <(yq -r '.jobs[].required  // "no"'          "$CONFIG_FILE") # Default value is            'no', instead of 'null'
-mapfile -t JOB_LOGFILE   < <(yq -r '.jobs[].logfile   // "/dev/stdout"' "$CONFIG_FILE") # Default value is   '/dev/stdout', instead of 'null'
-mapfile -t JOB_AUTOSTART < <(yq -r '.jobs[].autostart // "on"'          "$CONFIG_FILE") # Default value is            'on', instead of 'null'
+# mapfile -t JOB_NAME      < <(yq -r '.jobs[].name      // ""'            "$CONFIG_FILE") # Default value is an empty string, instead of 'null'
+# mapfile -t JOB_COMMAND   < <(yq -r '.jobs[].command   // ""'            "$CONFIG_FILE") # Default value is an empty string, instead of 'null'
+# mapfile -t JOB_RESTART   < <(yq -r '.jobs[].restart   // "error"'       "$CONFIG_FILE") # Default value is         'error', instead of 'null'
+# mapfile -t JOB_REQUIRED  < <(yq -r '.jobs[].required  // "off"'         "$CONFIG_FILE") # Default value is            'no', instead of 'null'
+# mapfile -t JOB_LOGFILE   < <(yq -r '.jobs[].logfile   // "/dev/stdout"' "$CONFIG_FILE") # Default value is   '/dev/stdout', instead of 'null'
+# mapfile -t JOB_AUTOSTART < <(yq -r '.jobs[].autostart // "on"'          "$CONFIG_FILE") # Default value is            'on', instead of 'null'
+
+# Job config                                    Key            Default value instead of 'null'
+mapfile -t JOB_NAME          < <(yq -r '.jobs[].name           // ""'              "$CONFIG_FILE")
+mapfile -t JOB_COMMAND       < <(yq -r '.jobs[].command        // ""'              "$CONFIG_FILE")
+mapfile -t JOB_AUTOSTART     < <(yq -r '.jobs[].autostart      // "on"'            "$CONFIG_FILE")
+mapfile -t JOB_LOGFILE       < <(yq -r '.jobs[].logfile        // "/dev/stdout"'   "$CONFIG_FILE")
+mapfile -t JOB_REQUIRED      < <(yq -r '.jobs[].required       // "off"'           "$CONFIG_FILE")
+mapfile -t JOB_RESTART       < <(yq -r '.jobs[].restart        // "error"'         "$CONFIG_FILE")
+mapfile -t JOB_RESTART_LIMIT < <(yq -r '.jobs[].restart_limit  // "3"'             "$CONFIG_FILE")
+mapfile -t JOB_STOP_GROUP    < <(yq -r '.jobs[].stop_group     // "on"'            "$CONFIG_FILE")
+
 
 _explain() {
 	echo "There are at least two, that have the same name:"
@@ -49,11 +60,13 @@ _show_error_and_exit() {
 JOB_COUNT_EXPECTED=$(grep -cP '^\s*(- )?name:' "$CONFIG_FILE" || echo "0")
 JOB_COUNT=${#JOB_NAME[@]}
 if (( JOB_COUNT == JOB_COUNT_EXPECTED )); then
-	(( JOB_COUNT !=  ${#JOB_COMMAND[@]} ))   && _show_error_and_exit "ARRAY" "JOB_COMMAND"
-	(( JOB_COUNT !=  ${#JOB_RESTART[@]} ))   && _show_error_and_exit "ARRAY" "JOB_RESTART"
-	(( JOB_COUNT !=  ${#JOB_REQUIRED[@]} ))  && _show_error_and_exit "ARRAY" "JOB_REQUIRED"
-	(( JOB_COUNT !=  ${#JOB_LOGFILE[@]} ))   && _show_error_and_exit "ARRAY" "JOB_LOGFILE"
-	(( JOB_COUNT !=  ${#JOB_AUTOSTART[@]} )) && _show_error_and_exit "ARRAY" "JOB_AUTOSTART"
+	(( JOB_COUNT !=  ${#JOB_COMMAND[@]}       )) && _show_error_and_exit "ARRAY" "JOB_COMMAND"
+	(( JOB_COUNT !=  ${#JOB_RESTART[@]}       )) && _show_error_and_exit "ARRAY" "JOB_RESTART"
+	(( JOB_COUNT !=  ${#JOB_REQUIRED[@]}      )) && _show_error_and_exit "ARRAY" "JOB_REQUIRED"
+	(( JOB_COUNT !=  ${#JOB_LOGFILE[@]}       )) && _show_error_and_exit "ARRAY" "JOB_LOGFILE"
+	(( JOB_COUNT !=  ${#JOB_AUTOSTART[@]}     )) && _show_error_and_exit "ARRAY" "JOB_AUTOSTART"
+	(( JOB_COUNT !=  ${#JOB_RESTART_LIMIT[@]} )) && _show_error_and_exit "ARRAY" "JOB_RESTART_LIMIT"
+	(( JOB_COUNT !=  ${#JOB_STOP_GROUP[@]}    )) && _show_error_and_exit "ARRAY" "JOB_STOP_GROUP"
 else
 	echo "Error: Parsing 'supervisor.yaml' failed. $JOB_COUNT_EXPECTED jobs were expected, but the result was $JOB_COUNT." >&2
 	echo >&2
