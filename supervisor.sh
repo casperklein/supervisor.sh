@@ -516,7 +516,7 @@ _fix_unclean_shutdown() {
 		exit 0
 	fi
 
-	# Send SIGTERM to running jobs, later SIGKILL if necessary
+	# Send SIGTERM to any running jobs, then SIGKILL if necessary
 	for signal in "SIGTERM" "SIGKILL"; do
 		for i in "$RUN_DIR"/*.pid; do
 			if [ ! -f "$i.stopped" ]; then
