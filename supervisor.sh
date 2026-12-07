@@ -76,7 +76,7 @@ _usage() {
 		  restart          Restart daemon.
 		  restart <job>    Restart job.
 		  status           Show process status table.
-		  status  <job>    Show single job status.
+		  status  <job>    Report whether a specific job is running.
 		  fix              Fix unclean shutdowns by stopping any running jobs and removing leftover runtime data.
 		  lint             Validate and display the full configuration, including implicit default values.
 		  log              Show continuously the $APP log.
