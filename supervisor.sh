@@ -77,7 +77,7 @@ _usage() {
 		  restart <job>    Restart job.
 		  status           Show process status table.
 		  status  <job>    Show single job status.
-		  fix              Fix unclean shutdown.
+		  fix              Fix unclean shutdowns by stopping any running jobs and removing leftover runtime data.
 		  lint             Validate and display the full configuration, including implicit default values.
 		  log              Show continuously the $APP log.
 		  logs             Show continuously the $APP log + job logs.
