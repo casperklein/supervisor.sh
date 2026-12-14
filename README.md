@@ -202,7 +202,7 @@ By default, `/run/supervisor.sh` is used for storing data needed at runtime. To 
 RUN_DIR=/home/alice/supervisor.sh supervisor.sh start
 ```
 
-This is useful when `supervisor.sh` runs rootless.
+This is useful when `supervisor.sh` runs rootless or if you want to run multiple instances.
 
 ## Used by these projects
 
