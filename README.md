@@ -34,6 +34,12 @@ To run the supervisor in daemon mode, use `supervisor.sh start`.
 
 The `yq` dependency can be removed. See [below](#run-without-the-yq-dependency).
 
+### Recommended
+
+If Bash builtins are available, they will be preferred over external commands. This avoids spawning subprocesses for commands such as `sleep` or `rm`.
+
+On Debian-based systems, the `bash-builtins` package provides these builtins. On Alpine-based systems, they are included with Bash by default.
+
 ## Installation
 
 ```bash
