@@ -6,16 +6,16 @@ ARG PACKAGES="curl dumb-init procps htop grep"
 ARG YQ_VERSION=v4.55.1
 ARG TARGETARCH
 
-RUN <<EOF
-	set -e
+SHELL [ "/bin/sh", "-e", "-c" ]
 
+RUN <<EOF
 	# Install packages and add user for rootless container
 	case "$BASE_IMAGE" in
 		alpine*|bash*)
 			apk upgrade --no-cache
 			apk add --no-cache $PACKAGES
 
-			if ! bash --version &>/dev/null; then
+			if ! bash --version >/dev/null 2>&1; then
 				apk add --no-cache bash
 			fi
 
@@ -25,11 +25,7 @@ RUN <<EOF
 			export DEBIAN_FRONTEND="noninteractive"
 			apt-get update
 			apt-get -y upgrade
-			apt-get -y install $PACKAGES
-
-			if ! bash --version &>/dev/null; then
-				apt-get -y install bash bash-builtins
-			fi
+			apt-get -y install bash bash-builtins $PACKAGES
 
 			rm -rf /var/lib/apt/lists/*
 
