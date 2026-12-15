@@ -196,7 +196,7 @@ This includes 4 jobs:
 
 ## Custom directory for runtime data
 
-By default, `/run/supervisor.sh` is used for storing data needed at runtime. To use another location, you can set the environment variable `RUN_DIR`.
+By default, the `/run/supervisor.sh` directory is used for storing data needed at runtime. To use another location, you can set the environment variable `RUN_DIR`.
 
 ```bash
 RUN_DIR=/home/alice/supervisor.sh supervisor.sh start
