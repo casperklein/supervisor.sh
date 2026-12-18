@@ -267,30 +267,27 @@ _read_config_file() {
 }
 
 _show_config() {
-	local color="" color_error=""
+	__yaml_quote() {
+		local s=$1
 
-	# Escape ANSI colors
-	[ -n "$COLOR"       ] && color=${COLOR@Q}
-	[ -n "$COLOR_ERROR" ] && color_error=${COLOR_ERROR@Q}
+		s=${s//\\/\\\\}     # \    -->  \\   (this must be done first to avoid double escaping)
+		s=${s//\"/\\\"}     # "    -->  \"
+		s=${s//$'\e'/\\e}   # ESC  -->  \e
+		s=${s//$'\n'/\\n}   # LF   -->  \n
+		s=${s//$'\r'/\\r}   # CR   -->  \r
+		s=${s//$'\t'/\\t}   # TAB  -->  \t
 
-	# @Q above returns the escape character as \E
-	# YAML however requires \e
-	# Replace \E --> \e
-	color=${color//\\E/\\e}
-	color_error=${color_error//\\E/\\e}
-
-	# Remove surrounding $'' if present
-	[[ "$color"       == '$'\'*\' ]] && color=${color:2:-1}
-	[[ "$color_error" == '$'\'*\' ]] && color_error=${color_error:2:-1}
+		printf '"%s"' "$s"
+	}
 
 	cat <<-CONFIG
 		supervisor:
-		  logfile: "$LOG_FILE"
+		  logfile: $(__yaml_quote "$LOG_FILE")
 		  sigterm_grace_period: "$SIGTERM_GRACE_PERIOD"
 		  keep_running: "$KEEP_RUNNING"
-		  color: "$color"
-		  color_error: "$color_error"
-		  time_format: "$TIME_FORMAT"
+		  color: $(__yaml_quote "$COLOR")
+		  color_error: $(__yaml_quote "$COLOR_ERROR")
+		  time_format: $(__yaml_quote "$TIME_FORMAT")
 
 		jobs:
 	CONFIG
@@ -298,10 +295,10 @@ _show_config() {
 	for i in "${!JOB_NAME[@]}"; do
 		cat <<-CONFIG
 		  # Job $(( i + 1 ))
-		  - name: "${JOB_NAME[i]}"
-		    command: ${JOB_COMMAND[i]}
+		  - name: $(__yaml_quote "${JOB_NAME[i]}")
+		    command: $(__yaml_quote "${JOB_COMMAND[i]}")
 		    autostart: "${JOB_AUTOSTART[i]}"
-		    logfile: "${JOB_LOGFILE[i]}"
+		    logfile: $(__yaml_quote "${JOB_LOGFILE[i]}")
 		    restart: "${JOB_RESTART[i]}"
 		    restart_limit: "${JOB_RESTART_LIMIT[i]}"
 		    required: "${JOB_REQUIRED[i]}"
