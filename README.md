@@ -99,10 +99,10 @@ By default, the configuration is read from `/etc/supervisor.yaml`. You can speci
 Key                    | Required | Default             | Possible Values      | Description
 -----------------------|----------|---------------------|----------------------|------------------------------------------------------------------------------------------------
 `logfile`              | No       | `/dev/stdout`       | Valid file path      | Log file for supervisor output (only for daemon mode)
-`sigterm_grace_period` | No       | `10`                | Any number           | Grace period in seconds until SIGKILL is sent to processes that keep running after SIGTERM.
+`sigterm_grace_period` | No       | `10`                | Integer >= 0         | Grace period in seconds until SIGKILL is sent to processes that keep running after SIGTERM.
 `keep_running`         | No       | `off`               | `on`, `off`          | Exit supervisor when all jobs are stopped (`off`) or keep running (`on`).
-`color`                | No       |                     | `"\e[0;34m"` (blue)  | Text color defined as [escape sequence](https://gist.github.com/JBlond/2fea43a3049b38287e5e9cefc87b2124) for terminal colors (only foreground mode).
-`color_error`          | No       | `"\e[1;31m"` (red)  | `"\e[0;32m"` (green) | Text color for errors defined as [escape sequence](https://gist.github.com/JBlond/2fea43a3049b38287e5e9cefc87b2124) for terminal colors (only foreground mode).
+`color`                | No       |                     | Escape sequence      | Text color defined as [escape sequence](https://gist.github.com/JBlond/2fea43a3049b38287e5e9cefc87b2124) for terminal colors (only foreground mode), e.g. `"\e[0;34m"` (blue).
+`color_error`          | No       | `"\e[1;31m"` (red)  | Escape sequence      | Text color for errors defined as [escape sequence](https://gist.github.com/JBlond/2fea43a3049b38287e5e9cefc87b2124) for terminal colors (only foreground mode), e.g. `"\e[0;33m"` (yellow).
 `time_format`          | No       | `%F %T`             | `strftime` format    | Time format that is used for status messages. See [`strftime`](https://linux.die.net/man/3/strftime) for possible values.
 
 ### jobs
@@ -114,7 +114,7 @@ Key             | Required | Default       | Possible Values      | Description
 `autostart`     | No       | `on`          | `on`, `off`          | Start the job automatically (`on`) or not (`off`).
 `logfile`       | No       | `/dev/stdout` | Valid file path      | Write output to log file.
 `restart`       | No       | `error`       | `error`, `on`, `off` | Restart the job if it exits, only on failure (`error`) or always (`on`) or never (`off`).
-`restart_limit` | No       | `3`           | Any positive integer | Restart the job only n times. Set 0 for unlimited restarts.
+`restart_limit` | No       | `3`           | Integer >= 0         | Restart the job only n times. Set 0 for unlimited restarts.
 `required`      | No       | `off`         | `on`, `off`          | When a required job terminates, all remaining jobs and `supervisor.sh` are stopped as well.
 `stop_group`    | No       | `on`          | `on`, `off`          | If `on`, the flag causes supervisor.sh to send SIGTERM to the whole process group when stopping a job. This is useful for programs, that do not propagate stop signals to their children, leaving them orphaned.
 
