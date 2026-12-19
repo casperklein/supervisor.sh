@@ -188,11 +188,11 @@ This includes 4 jobs:
 
 1. parent.sh: A simple Bash script that starts a child process (`child.sh`) and then does nothing. When the TERM signal is received, the script terminates. When `child.sh` receives the TERM signal, it will be ignored. When `supervisor.sh` stops this job, it takes care, that the whole process group has terminated. Since `child.sh` ignores the TERM signal, the process will be killed (SIGKILL) after a grace period.
 
-2. fail.sh: A simple Bash script, that fails after 3 seconds. This job will be restarted 2 times on failure. On the third failure, `supervisor.sh` terminates, because the job is configured as _required_.
+2. fail.sh: A simple Bash script that fails after 3 seconds. This job will be restarted 2 times on failure. On the third failure, `supervisor.sh` terminates, because the job is configured as _required_.
 
 3. sleep: This job just sleeps for 1 day.
 
-4. prefix: This jobs demonstrates, how to prefix a job output with the current date/time (this can easily match the `time_format` that `supervisor.sh` uses).
+4. prefix: This job demonstrates, how to prefix a job output with the current date/time (this can easily match the `time_format` that `supervisor.sh` uses).
 
 ## Custom directory for runtime data
 

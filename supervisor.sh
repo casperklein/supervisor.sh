@@ -196,14 +196,14 @@ _read_config_file() {
 		fi
 	done
 
-	# The job name must be uniq
-	declare -A job_name_uniq
+	# The job name must be unique
+	declare -A job_name_unique
 	for i in "${JOB_NAME[@]}"; do
 		((++j))
-		if [ -n "${job_name_uniq[$i]:-}" ]; then
-			__show_error_and_exit "Invalid job #$j name. Job #${job_name_uniq[$i]} is already named '$i'."
+		if [ -n "${job_name_unique[$i]:-}" ]; then
+			__show_error_and_exit "Invalid job #$j name. Job #${job_name_unique[$i]} is already named '$i'."
 		else
-			job_name_uniq[$i]=$j
+			job_name_unique[$i]=$j
 		fi
 	done
 
